@@ -24,11 +24,19 @@ class ActionsButtons extends StatelessWidget {
                 ],
               TimerTicking() => [
                   FloatingActionButton(
+                    heroTag: 'lap',
+                    child: const Icon(Icons.flag),
+                    onPressed: () =>
+                        context.read<TimerBloc>().add(const TimerLapRecorded()),
+                  ),
+                  FloatingActionButton(
+                    heroTag: 'pause',
                     child: const Icon(Icons.pause),
                     onPressed: () =>
                         context.read<TimerBloc>().add(const TimerPaused()),
                   ),
                   FloatingActionButton(
+                    heroTag: 'reset',
                     child: const Icon(Icons.replay),
                     onPressed: () =>
                         context.read<TimerBloc>().add(const TimerReset()),

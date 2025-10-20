@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:javerage_timer/features/timer/domain/repositories/timer_repository.dart';
@@ -7,20 +6,19 @@ import 'package:javerage_timer/features/timer/domain/repositories/timer_reposito
 part 'timer_event.dart';
 part 'timer_state.dart';
 
-/// The TimerBloc class in Dart is responsible for managing timer events and states, utilizing a
-/// TimerRepository for functionality like starting, ticking, pausing, and resetting timers.
 class TimerBloc extends Bloc<TimerEvent, TimerState> {
   TimerBloc({required TimerRepository timerRepository})
       : _timerRepository = timerRepository,
-        super(const TimerInitial(_duration)) {
+        super(const TimerInitial(60)) {
     on<TimerStarted>(_onStarted);
     on<TimerTicked>(_onTicked);
     on<TimerPaused>(_onPaused);
     on<TimerReset>(_onReset);
+    on<TimerLapRecorded>(_onLapRecorded);
   }
 
   final TimerRepository _timerRepository;
-  static const int _duration = 60;
+  int _initialDuration = 60;
 
   StreamSubscription<int>? _tickerSubscription;
 
@@ -31,16 +29,18 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
   }
 
   void _onStarted(TimerStarted event, Emitter<TimerState> emit) {
-    emit(TimerTicking(event.duration));
+    _initialDuration = event.duration;
+    emit(TimerTicking(event.duration, _initialDuration, const []));
     _tickerSubscription?.cancel();
-    _tickerSubscription = _timerRepository
-        .ticker()
-        .listen((ticks) => add(TimerTicked(duration: event.duration - ticks)));
+    _tickerSubscription = _timerRepository.ticker().listen(
+        (ticks) => add(TimerTicked(duration: _initialDuration - (ticks + 1))));
   }
 
   void _onTicked(TimerTicked event, Emitter<TimerState> emit) {
     emit(
-      event.duration > 0 ? TimerTicking(event.duration) : const TimerFinished(),
+      event.duration > 0
+          ? TimerTicking(event.duration, _initialDuration, state.laps)
+          : TimerFinished(_initialDuration, state.laps),
     );
   }
 
@@ -53,6 +53,13 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
 
   void _onReset(TimerReset event, Emitter<TimerState> emit) {
     _tickerSubscription?.cancel();
-    emit(const TimerInitial(_duration));
+    emit(TimerInitial(_initialDuration));
+  }
+
+  void _onLapRecorded(TimerLapRecorded event, Emitter<TimerState> emit) {
+    if (state is TimerTicking) {
+      final newLaps = List<int>.from(state.laps)..add(state.duration);
+      emit(TimerTicking(state.duration, state.initialDuration, newLaps));
+    }
   }
 }

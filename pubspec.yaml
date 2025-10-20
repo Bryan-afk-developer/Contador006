@@ -9,20 +9,42 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  bloc: ^8.1.2
-  flutter_bloc: ^8.1.3
+  
+  # Añade estas líneas
+  bloc: ^8.1.4
+  flutter_bloc: ^8.1.5
   equatable: ^2.0.5
   wave: ^0.2.2
-  audioplayers: ^5.2.1
-
+  audioplayers: ^6.0.0 # Para el desafío de sonido
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  bloc_test: ^9.1.5
+  
+  # Añade estas líneas
+  bloc_test: ^9.1.7
   mocktail: ^1.0.3
-
-  flutter_lints: ^2.0.0
+  flutter_launcher_icons: ^0.13.1 # Usé una versión estable, puedes ajustar
+  flutter_native_splash: ^2.4.0 # Usé una versión estable, puedes ajustar
 
 flutter:
   uses-material-design: true
+  
+  # --- ¡CORRECCIÓN AQUÍ! ---
+  # Esta sección debe estar al mismo nivel que 'uses-material-design'
+  assets:
+    - assets/sounds/
+  # -------------------------
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo.png"
+  min_sdk_android: 21
+
+flutter_native_splash:
+  color: "#484A7E" 
+  image: assets/logo.png
+  android_12:
+    image: assets/logo.png
+    color: "#484A7E"
